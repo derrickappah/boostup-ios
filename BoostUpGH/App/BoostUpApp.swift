@@ -49,6 +49,7 @@ public struct BoostUpAppRoot: View {
     @State private var currentPage: BoostUpPage = .home
     @State private var menuOpen: Bool = false
     @State private var externalWebLink: WebLink?
+    @State private var splashMinimumElapsed: Bool = false
 
     private struct WebMenuLink: Identifiable {
         let id: String
@@ -68,15 +69,9 @@ public struct BoostUpAppRoot: View {
         ZStack(alignment: .bottom) {
             Web.gray50.ignoresSafeArea()
 
-            if viewModel.isBootstrapping {
-                VStack(spacing: 16) {
-                    BoostUpLogo(height: 40)
-                    ProgressView().tint(Web.indigo600)
-                    Text("Connecting to BoostUp GH...")
-                        .font(WebFont.sm)
-                        .foregroundStyle(Web.gray500)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if viewModel.isBootstrapping || !splashMinimumElapsed {
+                BoostUpSplashView()
+                    .transition(.opacity)
             } else if !viewModel.isSignedIn {
                 AuthScreen(viewModel: viewModel)
             } else {
@@ -175,7 +170,14 @@ public struct BoostUpAppRoot: View {
         }
         .preferredColorScheme(.light)
         .task {
+            async let minDelay: Void = {
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+            }()
             await viewModel.bootstrap()
+            await minDelay
+            withAnimation(.easeOut(duration: 0.3)) {
+                splashMinimumElapsed = true
+            }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -272,6 +274,220 @@ public struct BoostUpAppRoot: View {
         .background(Web.white)
         .overlay(alignment: .bottom) {
             Rectangle().fill(Web.gray200).frame(height: 1)
+        }
+    }
+}
+
+// MARK: - Splash Screen
+
+private struct BoostUpSplashView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            let scaleX = min(geo.size.width / 390.0, 1.25)
+            let barWidth = 100.0 * scaleX
+            let barSpacing = 13.0 * scaleX
+
+            ZStack {
+                Color.white.ignoresSafeArea()
+
+                // Center brand lockup
+                VStack(spacing: 20) {
+                    HStack(spacing: 10) {
+                        SplashLogoMark()
+                            .frame(width: 64, height: 68)
+                            .accessibilityLabel("BoostUpGH logo")
+
+                        HStack(spacing: 0) {
+                            Text("BoostUpG")
+                            Text("H")
+                                .overlay(alignment: .topTrailing) {
+                                    SplashSantaHat()
+                                        .frame(width: 34, height: 30)
+                                        .offset(x: 16, y: -10)
+                                        .accessibilityHidden(true)
+                                }
+                        }
+                        .font(.system(size: 40, weight: .heavy))
+                        .tracking(-1.5)
+                        .foregroundStyle(Color(hex: 0x1A1C2E))
+                    }
+
+                    Text("Grow your social media")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Color(hex: 0x5A5D75))
+                }
+                .position(x: geo.size.width / 2, y: max(geo.size.height * 0.37, 220))
+
+                // Bottom animated growth bars
+                VStack {
+                    Spacer()
+                    HStack(alignment: .bottom, spacing: barSpacing) {
+                        SplashAnimatedBar(
+                            color: Color(hex: 0xE5483B),
+                            width: barWidth,
+                            height: 120,
+                            riseDelay: 0.00,
+                            breatheDelay: 1.30,
+                            reduceMotion: reduceMotion
+                        )
+                        SplashAnimatedBar(
+                            color: Color(hex: 0xF9BD2B),
+                            width: barWidth,
+                            height: 200,
+                            riseDelay: 0.18,
+                            breatheDelay: 1.55,
+                            reduceMotion: reduceMotion
+                        )
+                        SplashAnimatedBar(
+                            color: Color(hex: 0x22A35A),
+                            width: barWidth,
+                            height: 300,
+                            riseDelay: 0.36,
+                            breatheDelay: 1.80,
+                            reduceMotion: reduceMotion
+                        )
+                    }
+                    .accessibilityHidden(true)
+                }
+                .ignoresSafeArea(edges: .bottom)
+            }
+        }
+    }
+}
+
+private struct SplashAnimatedBar: View {
+    let color: Color
+    let width: CGFloat
+    let height: CGFloat
+    let riseDelay: Double
+    let breatheDelay: Double
+    let reduceMotion: Bool
+
+    @State private var scaleY: CGFloat = 0
+
+    var body: some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: 24,
+            bottomLeadingRadius: 0,
+            bottomTrailingRadius: 0,
+            topTrailingRadius: 24
+        )
+        .fill(color)
+        .frame(width: width, height: height)
+        .scaleEffect(x: 1, y: reduceMotion ? 1 : scaleY, anchor: .bottom)
+        .task {
+            guard !reduceMotion else {
+                scaleY = 1
+                return
+            }
+            if riseDelay > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(riseDelay * 1_000_000_000))
+            }
+            withAnimation(.timingCurve(0.34, 1.35, 0.64, 1.0, duration: 0.8)) {
+                scaleY = 1.0
+            }
+            let waitUntilBreathe = max(0, breatheDelay - riseDelay)
+            if waitUntilBreathe > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(waitUntilBreathe * 1_000_000_000))
+            }
+            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                scaleY = 0.92
+            }
+        }
+    }
+}
+
+private struct SplashLogoMark: View {
+    var body: some View {
+        Canvas { context, size in
+            let sx = size.width / 72.0
+            let sy = size.height / 76.0
+
+            func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat) -> Path {
+                Path(roundedRect: CGRect(x: x * sx, y: y * sy, width: w * sx, height: h * sy), cornerRadius: r * sx)
+            }
+
+            context.fill(rect(17, 47, 9, 9, 1.5), with: .color(Color(hex: 0xE5483B)))
+            context.fill(rect(31, 41, 9, 15, 1.5), with: .color(Color(hex: 0xF9BD2B)))
+            context.fill(rect(45, 35, 9, 21, 1.5), with: .color(Color(hex: 0x22A35A)))
+
+            let strokeStyle = StrokeStyle(
+                lineWidth: 5 * sx,
+                lineCap: .round,
+                lineJoin: .round
+            )
+            let ink = GraphicsContext.Shading.color(Color(hex: 0x1A1C2E))
+
+            var bubble = Path()
+            bubble.move(to: CGPoint(x: 38 * sx, y: 14 * sy))
+            bubble.addLine(to: CGPoint(x: 14 * sx, y: 14 * sy))
+            bubble.addQuadCurve(to: CGPoint(x: 8 * sx, y: 20 * sy), control: CGPoint(x: 8 * sx, y: 14 * sy))
+            bubble.addLine(to: CGPoint(x: 8 * sx, y: 56 * sy))
+            bubble.addQuadCurve(to: CGPoint(x: 14 * sx, y: 62 * sy), control: CGPoint(x: 8 * sx, y: 62 * sy))
+            bubble.addLine(to: CGPoint(x: 20 * sx, y: 62 * sy))
+            bubble.addLine(to: CGPoint(x: 20 * sx, y: 71 * sy))
+            bubble.addLine(to: CGPoint(x: 31 * sx, y: 62 * sy))
+            bubble.addLine(to: CGPoint(x: 56 * sx, y: 62 * sy))
+            bubble.addQuadCurve(to: CGPoint(x: 62 * sx, y: 56 * sy), control: CGPoint(x: 62 * sx, y: 62 * sy))
+            bubble.addLine(to: CGPoint(x: 62 * sx, y: 36 * sy))
+            context.stroke(bubble, with: ink, style: strokeStyle)
+
+            var trend = Path()
+            trend.move(to: CGPoint(x: 17 * sx, y: 42 * sy))
+            trend.addLine(to: CGPoint(x: 30 * sx, y: 29 * sy))
+            trend.addLine(to: CGPoint(x: 38 * sx, y: 36 * sy))
+            trend.addLine(to: CGPoint(x: 62 * sx, y: 12 * sy))
+            context.stroke(trend, with: ink, style: strokeStyle)
+
+            var arrowHead = Path()
+            arrowHead.move(to: CGPoint(x: 50 * sx, y: 11 * sy))
+            arrowHead.addLine(to: CGPoint(x: 63 * sx, y: 11 * sy))
+            arrowHead.addLine(to: CGPoint(x: 63 * sx, y: 24 * sy))
+            context.stroke(arrowHead, with: ink, style: strokeStyle)
+        }
+    }
+}
+
+private struct SplashSantaHat: View {
+    var body: some View {
+        Canvas { context, size in
+            let sx = size.width / 34.0
+            let sy = size.height / 30.0
+
+            var hat = Path()
+            hat.move(to: CGPoint(x: 3 * sx, y: 20 * sy))
+            hat.addCurve(
+                to: CGPoint(x: 22 * sx, y: 4 * sy),
+                control1: CGPoint(x: 5 * sx, y: 8 * sy),
+                control2: CGPoint(x: 14 * sx, y: 1 * sy)
+            )
+            hat.addCurve(
+                to: CGPoint(x: 30 * sx, y: 19 * sy),
+                control1: CGPoint(x: 27 * sx, y: 6 * sy),
+                control2: CGPoint(x: 30 * sx, y: 12 * sy)
+            )
+            hat.addLine(to: CGPoint(x: 24 * sx, y: 13 * sy))
+            hat.addLine(to: CGPoint(x: 22 * sx, y: 22 * sy))
+            hat.closeSubpath()
+            context.fill(hat, with: .color(Color(hex: 0xE5533F)))
+
+            context.drawLayer { layer in
+                layer.translateBy(x: 12 * sx, y: 21 * sy)
+                layer.rotate(by: .degrees(4))
+                layer.translateBy(x: -12 * sx, y: -21 * sy)
+                let brim = Path(
+                    roundedRect: CGRect(x: 0, y: 18 * sy, width: 25 * sx, height: 7 * sy),
+                    cornerRadius: 3.5 * sx
+                )
+                layer.fill(brim, with: .color(.white))
+                layer.stroke(brim, with: .color(Color(hex: 0xD9DAE3)), lineWidth: 1 * sx)
+            }
+
+            let pom = Path(ellipseIn: CGRect(x: (29 - 4.5) * sx, y: (21 - 4.5) * sy, width: 9 * sx, height: 9 * sy))
+            context.fill(pom, with: .color(.white))
+            context.stroke(pom, with: .color(Color(hex: 0xD9DAE3)), lineWidth: 1 * sx)
         }
     }
 }
