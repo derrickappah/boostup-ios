@@ -1,0 +1,283 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		6E94C1A857604281A116BC25 /* BoostUpModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C25D2CD2A54918ABA27717 /* BoostUpModels.swift */; };
+		01C45E247F0347479C73FA93 /* SecurityValidators.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4359328C1B948B29FC9E6B9 /* SecurityValidators.swift */; };
+		68ED7D0F88BC43B0A1A54254 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F23F641DDA949DBA0ED4688 /* SessionStore.swift */; };
+		017A07B0E1FE4DB483874B38 /* BoostUpNetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EFB2B397924F98AB35D2ED /* BoostUpNetworkClient.swift */; };
+		56FE031C567D47EBBDB5BA1C /* BoostUpAuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2201614BEBEE43288925A852 /* BoostUpAuthRepository.swift */; };
+		AF44D409A1514215BCD3D286 /* BoostUpOrderWalletRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D6E72291E94FAF826AA183 /* BoostUpOrderWalletRepository.swift */; };
+		DB0E2C1DFE8147FE93302060 /* BoostUpSupportAdminRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF3A9EB5D794BF59EEBED0C /* BoostUpSupportAdminRepository.swift */; };
+		1E40C47269EA41FF84CD46B6 /* BoostUpViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F763F36E9FDD4743A24AEBE6 /* BoostUpViewModel.swift */; };
+		73AB724FE43C4A8A9D7B4280 /* BoostUpApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E05F0FFF9284E83B11E283F /* BoostUpApp.swift */; };
+		50A2F580F018449AB07615E2 /* BoostUpColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F0EA028C3B492F9083B87A /* BoostUpColors.swift */; };
+		5DDEE44F178D4A728E43400E /* BoostUpTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = CACDC73153D744FBB8C11BCA /* BoostUpTypography.swift */; };
+		00DD4CD580CD48A3A27071B6 /* BoostUpMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F594794F0890400D9B6A20E0 /* BoostUpMotion.swift */; };
+		97CF3310C9704CBFB45D6E3C /* FintechComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33645FF1892E40A089B2F48B /* FintechComponents.swift */; };
+		713AA0413E994E7DA0D4AA6C /* AuthScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51F84FB13C2415198CBC33F /* AuthScreen.swift */; };
+		7D0E54EFF12B43FC8B00D79F /* HomeDashboardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F76952E5D91406C95ACA54C /* HomeDashboardScreen.swift */; };
+		4AE0061495B0415497FE758B /* OrderHubScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8842D7C7AE42473B80F87A61 /* OrderHubScreen.swift */; };
+		F500689F1D754F4F9E15B2D8 /* OrdersHistoryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B5B1E8F05B4D4AB08DE641 /* OrdersHistoryScreen.swift */; };
+		775DECA8806546A28617E08E /* WalletScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FA86DFE66DD4B8CB0B13AAE /* WalletScreen.swift */; };
+		3FBDC058F2BD4D6EA80FF423 /* SupportScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 176B55BA689F4B7F95B185F0 /* SupportScreen.swift */; };
+		C7B4921D67EB49A191C83F38 /* AdminDashboardScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78828EE6407D481498CA9FC1 /* AdminDashboardScreen.swift */; };
+		30EC3CA6337A40E18D0B42B1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1412B3CB986146DBBBDA08A6 /* Assets.xcassets */; };
+		82E451046B904A84A8B33FC2 /* libBoostUpCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = FD061D045B624840A389B876 /* libBoostUpCore.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CDA48191C29E4E149927E675 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CBFA1521FB0F47C4B6AB6DFF;
+			proxyType = 1;
+			remoteGlobalIDString = 9FF96B4F553142CC8ABCC39F;
+			remoteInfo = BoostUpCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A94FABE425524CF782DD6AD1 /* BoostUpGH.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BoostUpGH.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FD061D045B624840A389B876 /* libBoostUpCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libBoostUpCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		61C25D2CD2A54918ABA27717 /* BoostUpModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpModels.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Models/BoostUpModels.swift"; sourceTree = "<group>"; };
+		C4359328C1B948B29FC9E6B9 /* SecurityValidators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SecurityValidators.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Network/SecurityValidators.swift"; sourceTree = "<group>"; };
+		2F23F641DDA949DBA0ED4688 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SessionStore.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Local/SessionStore.swift"; sourceTree = "<group>"; };
+		A7EFB2B397924F98AB35D2ED /* BoostUpNetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpNetworkClient.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Network/BoostUpNetworkClient.swift"; sourceTree = "<group>"; };
+		2201614BEBEE43288925A852 /* BoostUpAuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpAuthRepository.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Repository/BoostUpAuthRepository.swift"; sourceTree = "<group>"; };
+		13D6E72291E94FAF826AA183 /* BoostUpOrderWalletRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpOrderWalletRepository.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Repository/BoostUpOrderWalletRepository.swift"; sourceTree = "<group>"; };
+		2EF3A9EB5D794BF59EEBED0C /* BoostUpSupportAdminRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpSupportAdminRepository.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/Repository/BoostUpSupportAdminRepository.swift"; sourceTree = "<group>"; };
+		F763F36E9FDD4743A24AEBE6 /* BoostUpViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpViewModel.swift"; path = "Packages/BoostUpCore/Sources/BoostUpCore/ViewModel/BoostUpViewModel.swift"; sourceTree = "<group>"; };
+		7E05F0FFF9284E83B11E283F /* BoostUpApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpApp.swift"; path = "BoostUpGH/App/BoostUpApp.swift"; sourceTree = "<group>"; };
+		A2F0EA028C3B492F9083B87A /* BoostUpColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpColors.swift"; path = "BoostUpGH/Theme/BoostUpColors.swift"; sourceTree = "<group>"; };
+		CACDC73153D744FBB8C11BCA /* BoostUpTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpTypography.swift"; path = "BoostUpGH/Theme/BoostUpTypography.swift"; sourceTree = "<group>"; };
+		F594794F0890400D9B6A20E0 /* BoostUpMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BoostUpMotion.swift"; path = "BoostUpGH/Theme/BoostUpMotion.swift"; sourceTree = "<group>"; };
+		33645FF1892E40A089B2F48B /* FintechComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FintechComponents.swift"; path = "BoostUpGH/Components/FintechComponents.swift"; sourceTree = "<group>"; };
+		A51F84FB13C2415198CBC33F /* AuthScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AuthScreen.swift"; path = "BoostUpGH/Screens/AuthScreen.swift"; sourceTree = "<group>"; };
+		5F76952E5D91406C95ACA54C /* HomeDashboardScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomeDashboardScreen.swift"; path = "BoostUpGH/Screens/HomeDashboardScreen.swift"; sourceTree = "<group>"; };
+		8842D7C7AE42473B80F87A61 /* OrderHubScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OrderHubScreen.swift"; path = "BoostUpGH/Screens/OrderHubScreen.swift"; sourceTree = "<group>"; };
+		D3B5B1E8F05B4D4AB08DE641 /* OrdersHistoryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OrdersHistoryScreen.swift"; path = "BoostUpGH/Screens/OrdersHistoryScreen.swift"; sourceTree = "<group>"; };
+		6FA86DFE66DD4B8CB0B13AAE /* WalletScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WalletScreen.swift"; path = "BoostUpGH/Screens/WalletScreen.swift"; sourceTree = "<group>"; };
+		176B55BA689F4B7F95B185F0 /* SupportScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SupportScreen.swift"; path = "BoostUpGH/Screens/SupportScreen.swift"; sourceTree = "<group>"; };
+		78828EE6407D481498CA9FC1 /* AdminDashboardScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdminDashboardScreen.swift"; path = "BoostUpGH/Screens/AdminDashboardScreen.swift"; sourceTree = "<group>"; };
+		1412B3CB986146DBBBDA08A6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "BoostUpGH/Assets.xcassets"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D792C8D6E8324712A245FB13 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82E451046B904A84A8B33FC2 /* libBoostUpCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FB9E423F623743B6B8DCDE57 = {
+			isa = PBXGroup;
+			children = (
+				61C25D2CD2A54918ABA27717 /* BoostUpModels.swift */,
+				C4359328C1B948B29FC9E6B9 /* SecurityValidators.swift */,
+				2F23F641DDA949DBA0ED4688 /* SessionStore.swift */,
+				A7EFB2B397924F98AB35D2ED /* BoostUpNetworkClient.swift */,
+				2201614BEBEE43288925A852 /* BoostUpAuthRepository.swift */,
+				13D6E72291E94FAF826AA183 /* BoostUpOrderWalletRepository.swift */,
+				2EF3A9EB5D794BF59EEBED0C /* BoostUpSupportAdminRepository.swift */,
+				F763F36E9FDD4743A24AEBE6 /* BoostUpViewModel.swift */,
+				7E05F0FFF9284E83B11E283F /* BoostUpApp.swift */,
+				A2F0EA028C3B492F9083B87A /* BoostUpColors.swift */,
+				CACDC73153D744FBB8C11BCA /* BoostUpTypography.swift */,
+				F594794F0890400D9B6A20E0 /* BoostUpMotion.swift */,
+				33645FF1892E40A089B2F48B /* FintechComponents.swift */,
+				A51F84FB13C2415198CBC33F /* AuthScreen.swift */,
+				5F76952E5D91406C95ACA54C /* HomeDashboardScreen.swift */,
+				8842D7C7AE42473B80F87A61 /* OrderHubScreen.swift */,
+				D3B5B1E8F05B4D4AB08DE641 /* OrdersHistoryScreen.swift */,
+				6FA86DFE66DD4B8CB0B13AAE /* WalletScreen.swift */,
+				176B55BA689F4B7F95B185F0 /* SupportScreen.swift */,
+				78828EE6407D481498CA9FC1 /* AdminDashboardScreen.swift */,
+				1412B3CB986146DBBBDA08A6 /* Assets.xcassets */,
+				1E944DD8EC8343EC86238FFE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1E944DD8EC8343EC86238FFE = {
+			isa = PBXGroup;
+			children = (
+				A94FABE425524CF782DD6AD1 /* BoostUpGH.app */,
+				FD061D045B624840A389B876 /* libBoostUpCore.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9FF96B4F553142CC8ABCC39F = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5D5973D718D9411F9C269EEE;
+			buildPhases = (
+				0503278C27D44F919A768436,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = BoostUpCore;
+			productName = BoostUpCore;
+			productReference = FD061D045B624840A389B876;
+			productType = "com.apple.product-type.library.static";
+		};
+		0DC5503B01B5437C9F682DC1 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8B9003FB23EC4A28A2FF8E19;
+			buildPhases = (
+				36B17930206C415D80DFAB65,
+				D792C8D6E8324712A245FB13,
+				8D8BB04AB218414DBC2E1AE5,
+			);
+			buildRules = ();
+			dependencies = (
+				DBDB962812894A148AA85DB1,
+			);
+			name = BoostUpGH;
+			productName = BoostUpGH;
+			productReference = A94FABE425524CF782DD6AD1;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CBFA1521FB0F47C4B6AB6DFF = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = F6FC9E01979D44FB80021BF6;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = FB9E423F623743B6B8DCDE57;
+			productRefGroup = 1E944DD8EC8343EC86238FFE;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (9FF96B4F553142CC8ABCC39F, 0DC5503B01B5437C9F682DC1);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8D8BB04AB218414DBC2E1AE5 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				30EC3CA6337A40E18D0B42B1 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0503278C27D44F919A768436 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E94C1A857604281A116BC25 /* BoostUpModels.swift in Sources */,
+				01C45E247F0347479C73FA93 /* SecurityValidators.swift in Sources */,
+				68ED7D0F88BC43B0A1A54254 /* SessionStore.swift in Sources */,
+				017A07B0E1FE4DB483874B38 /* BoostUpNetworkClient.swift in Sources */,
+				56FE031C567D47EBBDB5BA1C /* BoostUpAuthRepository.swift in Sources */,
+				AF44D409A1514215BCD3D286 /* BoostUpOrderWalletRepository.swift in Sources */,
+				DB0E2C1DFE8147FE93302060 /* BoostUpSupportAdminRepository.swift in Sources */,
+				1E40C47269EA41FF84CD46B6 /* BoostUpViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		36B17930206C415D80DFAB65 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				73AB724FE43C4A8A9D7B4280 /* BoostUpApp.swift in Sources */,
+				50A2F580F018449AB07615E2 /* BoostUpColors.swift in Sources */,
+				5DDEE44F178D4A728E43400E /* BoostUpTypography.swift in Sources */,
+				00DD4CD580CD48A3A27071B6 /* BoostUpMotion.swift in Sources */,
+				97CF3310C9704CBFB45D6E3C /* FintechComponents.swift in Sources */,
+				713AA0413E994E7DA0D4AA6C /* AuthScreen.swift in Sources */,
+				7D0E54EFF12B43FC8B00D79F /* HomeDashboardScreen.swift in Sources */,
+				4AE0061495B0415497FE758B /* OrderHubScreen.swift in Sources */,
+				F500689F1D754F4F9E15B2D8 /* OrdersHistoryScreen.swift in Sources */,
+				775DECA8806546A28617E08E /* WalletScreen.swift in Sources */,
+				3FBDC058F2BD4D6EA80FF423 /* SupportScreen.swift in Sources */,
+				C7B4921D67EB49A191C83F38 /* AdminDashboardScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DBDB962812894A148AA85DB1 = {
+			isa = PBXTargetDependency;
+			target = 9FF96B4F553142CC8ABCC39F;
+			targetProxy = CDA48191C29E4E149927E675;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		509D9131F8A94ACFA6111A88 = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 6.0; }; name = Debug; };
+		596FECC6E8114063AF3C01D4 = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 6.0; }; name = Release; };
+		01C4AF74EB5444C584827BC2 = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_NAME = BoostUpCore; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 6.0; }; name = Debug; };
+		EAEE95D0ACBF4299A0CEB81D = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_NAME = BoostUpCore; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 6.0; }; name = Release; };
+		E8BD0799C83245E9A9D3F401 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = BoostUpGH/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.boostupgh.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1C2A669C3F5D49C497E2D498 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = BoostUpGH/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.boostupgh.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F6FC9E01979D44FB80021BF6 = { isa = XCConfigurationList; buildConfigurations = (509D9131F8A94ACFA6111A88, 596FECC6E8114063AF3C01D4); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		5D5973D718D9411F9C269EEE = { isa = XCConfigurationList; buildConfigurations = (01C4AF74EB5444C584827BC2, EAEE95D0ACBF4299A0CEB81D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		8B9003FB23EC4A28A2FF8E19 = { isa = XCConfigurationList; buildConfigurations = (E8BD0799C83245E9A9D3F401, 1C2A669C3F5D49C497E2D498); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+/* End XCConfigurationList section */
+	};
+	rootObject = CBFA1521FB0F47C4B6AB6DFF;
+}
