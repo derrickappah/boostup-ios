@@ -162,6 +162,30 @@ public final class BoostUpViewModel {
         }
     }
 
+    public func prepareGoogleOAuthUrl() async -> URL? {
+        isAuthBusy = true
+        defer { isAuthBusy = false }
+        do {
+            return try await authRepo.googleOAuthUrl()
+        } catch {
+            showToast(error.localizedDescription)
+            return nil
+        }
+    }
+
+    public func handleOAuthCallback(url: URL) async {
+        isAuthBusy = true
+        defer { isAuthBusy = false }
+        do {
+            profile = try await authRepo.completeOAuthCallback(url: url)
+            session = await sessionStore.current()
+            showToast("Welcome back, \(profile?.displayName ?? "Member")!")
+            await hydrateSignedInData()
+        } catch {
+            showToast(error.localizedDescription)
+        }
+    }
+
     public func signOut() async {
         await authRepo.logout()
         session = await sessionStore.current()

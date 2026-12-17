@@ -9,7 +9,7 @@ public final class BoostUpOrderWalletRepository: Sendable {
 
     public func fetchServices(isSellerOrAdmin: Bool) async throws -> [SmmService] {
         let session = try await auth.getValidSession()
-        let primarySelect = "id,api_service_id,name,description,platform,rate,rate_unit,min_quantity,max_quantity,service_type,enabled,refill_enabled,cancel_enabled,is_combo,seller_only,display_order"
+        let primarySelect = "id,name,description,platform,rate,rate_unit,min_quantity,max_quantity,service_type,enabled,is_combo,seller_only,display_order"
         let fallbackSelect = "id,name,description,platform,rate,min_quantity,max_quantity,service_type,enabled,is_combo,display_order"
 
         var res = try await auth.client.get(
@@ -31,7 +31,7 @@ public final class BoostUpOrderWalletRepository: Sendable {
 
     public func fetchPromoPackages() async throws -> [PromoPackage] {
         let session = try await auth.getValidSession()
-        let url = "\(session.supabaseUrl)/rest/v1/promotion_packages?enabled=eq.true&select=id,name,description,platform,price,quantity,min_quantity,max_quantity,enabled&order=price.asc"
+        let url = "\(session.supabaseUrl)/rest/v1/promotion_packages?enabled=eq.true&select=id,name,description,platform,price,quantity,enabled&order=display_order.asc.nullslast,created_at.desc"
         let res = try await auth.client.get(url: url, headers: auth.supabaseHeaders(session: session))
         guard res.isSuccessful else { return [] }
         return auth.client.parseList(PromoPackage.self, from: res.body)
@@ -161,12 +161,25 @@ public final class BoostUpOrderWalletRepository: Sendable {
         let uid = session.userId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? session.userId
         let rawSelect = "id,user_id,service_id,promotion_package_id,link,quantity,total_cost,status,start_count,remains,refund_status,created_at,services(id,name,platform,refill_enabled,cancel_enabled),promotion_packages(id,name,platform)"
         let select = rawSelect.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? rawSelect
-        let url = "\(session.supabaseUrl)/rest/v1/orders?user_id=eq.\(uid)&select=\(select)&order=created_at.desc&limit=100"
-        let res = try await auth.client.get(url: url, headers: auth.supabaseHeaders(session: session))
-        if !res.isSuccessful {
-            throw ApiError(statusCode: res.code, message: auth.client.extractErrorMessage(res, fallback: "Failed to load orders"))
+
+        let pageSize = 1000
+        var offset = 0
+        var allOrders: [OrderRecord] = []
+
+        while true {
+            let url = "\(session.supabaseUrl)/rest/v1/orders?user_id=eq.\(uid)&select=\(select)&order=created_at.desc&limit=\(pageSize)&offset=\(offset)"
+            let res = try await auth.client.get(url: url, headers: auth.supabaseHeaders(session: session))
+            if !res.isSuccessful {
+                if !allOrders.isEmpty { break }
+                throw ApiError(statusCode: res.code, message: auth.client.extractErrorMessage(res, fallback: "Failed to load orders"))
+            }
+            let batch = auth.client.parseList(OrderRecord.self, from: res.body)
+            allOrders.append(contentsOf: batch)
+            if batch.count < pageSize { break }
+            offset += pageSize
         }
-        return auth.client.parseList(OrderRecord.self, from: res.body)
+
+        return allOrders
     }
 
     public func syncOrdersStatus(orderIds: [String]) async throws -> String {

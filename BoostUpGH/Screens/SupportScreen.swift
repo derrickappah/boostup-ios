@@ -4,40 +4,44 @@ import BoostUpCore
 public struct SupportScreen: View {
     @Bindable var viewModel: BoostUpViewModel
 
-    @State private var tab: Int = 0 // 0 = Live Chat, 1 = Tickets, 2 = FAQs
+    @State private var tab: Int = 0 // 0 = Live Chat, 1 = FAQs
     @State private var chatInput: String = ""
-    @State private var ticketCategory: String = "order"
-    @State private var ticketOrderId: String = ""
-    @State private var ticketMessage: String = ""
 
     public var body: some View {
-        VStack(spacing: 14) {
-            HStack {
-                Text("Support")
-                    .font(WebFont.xlBold)
-                    .foregroundStyle(Web.gray900)
-                Spacer()
-                if let waUrl = URL(string: "https://wa.me/233\(viewModel.paymentConfig.whatsappNumber.dropFirst())") {
-                    Link("WhatsApp", destination: waUrl)
-                        .font(WebFont.smMedium)
-                        .foregroundStyle(Web.green600)
+        NavigationStack {
+            VStack(spacing: 0) {
+                Picker("Support Tab", selection: $tab) {
+                    Text("Live Chat").tag(0)
+                    Text("FAQs").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+
+                if tab == 0 {
+                    chatSection
+                } else {
+                    faqSection
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-
-            WebSegmentToggle(options: ["Live Chat", "Tickets", "FAQs"], selection: $tab)
-                .padding(.horizontal, 16)
-
-            if tab == 0 {
-                chatSection
-            } else if tab == 1 {
-                ticketsSection
-            } else {
-                faqSection
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .navigationTitle("Support")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                if let waUrl = URL(string: "https://wa.me/233\(viewModel.paymentConfig.whatsappNumber.dropFirst())") {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Link(destination: waUrl) {
+                            Label("WhatsApp", systemImage: "message.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Web.green700)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Capsule().fill(Web.green100))
+                        }
+                    }
+                }
             }
         }
-        .background(Web.gray50)
     }
 
     private var chatSection: some View {
@@ -45,144 +49,127 @@ public struct SupportScreen: View {
             ScrollView {
                 LazyVStack(spacing: 10) {
                     if viewModel.messages.isEmpty {
-                        WebEmptyState(icon: "bubble.left.and.bubble.right", title: "Start a conversation", subtitle: "Message BoostUp GH support directly.")
+                        VStack(spacing: 10) {
+                            Image(systemName: "bubble.left.and.bubble.right.fill")
+                                .font(.system(size: 30))
+                                .foregroundStyle(Web.indigo600.opacity(0.6))
+                            Text("BoostUp Support")
+                                .font(.system(size: 16, weight: .semibold))
+                            Text("Send a message and our team will reply right here.")
+                                .font(.system(size: 14))
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 48)
                     } else {
                         ForEach(viewModel.messages) { msg in
                             let isMe = msg.senderRole.lowercased() == "user"
                             HStack {
-                                if isMe { Spacer(minLength: 40) }
+                                if isMe { Spacer(minLength: 48) }
                                 Text(msg.content)
-                                    .font(WebFont.sm)
-                                    .foregroundStyle(isMe ? .white : Web.gray900)
-                                    .padding(12)
-                                    .background(RoundedRectangle(cornerRadius: Web.radius).fill(isMe ? Web.indigo600 : Web.gray100))
-                                if !isMe { Spacer(minLength: 40) }
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(isMe ? .white : .primary)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 10)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                            .fill(isMe ? Web.indigo600 : Color(.secondarySystemGroupedBackground))
+                                    )
+                                if !isMe { Spacer(minLength: 48) }
                             }
                         }
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 110)
             }
-            .background(Web.white)
-            .overlay(alignment: .top) { Rectangle().fill(Web.gray200).frame(height: 1) }
 
+            // iMessage-style Pill Composer
             HStack(spacing: 8) {
-                WebTextField("Type a message...", text: $chatInput)
+                TextField("Message support...", text: $chatInput)
+                    .font(.system(size: 15))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(
+                        Capsule().fill(Color(.secondarySystemGroupedBackground))
+                    )
+
                 Button {
                     let text = chatInput
                     chatInput = ""
                     Task { _ = await viewModel.sendChatMessage(text) }
                 } label: {
-                    Image(systemName: "paperplane.fill")
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(RoundedRectangle(cornerRadius: Web.radius).fill(Web.indigo600))
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Web.indigo600))
                 }
                 .disabled(chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isSendingMessage)
+                .opacity(chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1.0)
             }
-            .padding(12)
-            .background(Web.white)
-            .overlay(alignment: .top) { Rectangle().fill(Web.gray200).frame(height: 1) }
-        }
-    }
-
-    private var ticketsSection: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                WebCard(padding: 18) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Create Support Ticket")
-                            .font(WebFont.lgSemibold)
-                            .foregroundStyle(Web.gray900)
-
-                        Picker("Category", selection: $ticketCategory) {
-                            Text("Order Issue").tag("order")
-                            Text("Payment / Deposit").tag("payment")
-                            Text("Refill").tag("refill")
-                            Text("General").tag("general")
-                        }
-                        .pickerStyle(.menu)
-
-                        WebTextField("Order ID (optional)", text: $ticketOrderId)
-                        WebTextArea(text: $ticketMessage, placeholder: "Describe your issue...", minHeight: 90)
-
-                        Button("Submit Ticket") {
-                            Task {
-                                let ok = await viewModel.createTicket(
-                                    category: ticketCategory,
-                                    subcategory: ticketCategory,
-                                    orderId: ticketOrderId.isEmpty ? nil : ticketOrderId,
-                                    message: ticketMessage
-                                )
-                                if ok {
-                                    ticketOrderId = ""
-                                    ticketMessage = ""
-                                }
-                            }
-                        }
-                        .buttonStyle(WebPrimaryButtonStyle())
-                    }
-                }
-
-                WebCard(padding: 18) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("My Tickets")
-                            .font(WebFont.lgSemibold)
-                            .foregroundStyle(Web.gray900)
-
-                        if viewModel.tickets.isEmpty {
-                            WebEmptyState(icon: "ticket", title: "No tickets yet")
-                        } else {
-                            ForEach(viewModel.tickets) { ticket in
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(ticket.category.capitalized)
-                                            .font(WebFont.smMedium)
-                                            .foregroundStyle(Web.gray900)
-                                        if let orderId = ticket.orderId, !orderId.isEmpty {
-                                            WebIdChip(orderId)
-                                        }
-                                    }
-                                    Spacer()
-                                    WebStatusChip(ticket.status)
-                                }
-                                .padding(12)
-                                .background(RoundedRectangle(cornerRadius: Web.radius).fill(Web.gray50))
-                                .overlay(RoundedRectangle(cornerRadius: Web.radius).stroke(Web.gray200, lineWidth: 1))
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(16)
+            .padding(.horizontal, 14)
+            .padding(.top, 10)
+            .padding(.bottom, 90)
+            .background(.ultraThinMaterial)
         }
     }
 
     private var faqSection: some View {
         ScrollView {
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 if viewModel.faqs.isEmpty {
-                    WebCard(padding: 18) {
-                        WebEmptyState(icon: "questionmark.circle", title: "No FAQs loaded")
+                    VStack(spacing: 8) {
+                        Image(systemName: "questionmark.circle")
+                            .font(.system(size: 28))
+                            .foregroundStyle(.secondary)
+                        Text("No FAQs Available")
+                            .font(.system(size: 15, weight: .semibold))
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 40)
+                    .background(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                    )
                 } else {
-                    ForEach(viewModel.faqs) { faq in
-                        WebCard(padding: 14) {
-                            DisclosureGroup(faq.question) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(viewModel.faqs.enumerated()), id: \.element.id) { idx, faq in
+                            DisclosureGroup {
                                 Text(faq.answer)
-                                    .font(WebFont.sm)
-                                    .foregroundStyle(Web.gray600)
-                                    .padding(.top, 8)
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(.secondary)
+                                    .padding(.top, 6)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                            } label: {
+                                Text(faq.question)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.leading)
                             }
-                            .font(WebFont.smSemibold)
-                            .foregroundStyle(Web.gray900)
                             .tint(Web.indigo600)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+
+                            if idx < viewModel.faqs.count - 1 {
+                                Divider().padding(.leading, 16)
+                            }
                         }
                     }
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                    )
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 110)
+        }
+        .refreshable {
+            await viewModel.refreshSupport()
         }
     }
 }

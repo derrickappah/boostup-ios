@@ -75,51 +75,7 @@ public struct BoostUpAppRoot: View {
             } else if !viewModel.isSignedIn {
                 AuthScreen(viewModel: viewModel)
             } else {
-                VStack(spacing: 0) {
-                    // Top Web Navbar
-                    VStack(spacing: 0) {
-                        HStack {
-                            Button {
-                                withAnimation(BoostUpMotion.easeOutStrong) {
-                                    currentPage = .home
-                                    menuOpen = false
-                                }
-                            } label: {
-                                BoostUpLogo(height: 32)
-                            }
-                            .buttonStyle(.plain)
-
-                            Spacer()
-
-                            Button {
-                                withAnimation(BoostUpMotion.easeOutStrong) {
-                                    menuOpen.toggle()
-                                }
-                            } label: {
-                                Image(systemName: menuOpen ? "xmark" : "line.3.horizontal")
-                                    .font(.system(size: 20, weight: .medium))
-                                    .foregroundStyle(Web.gray700)
-                                    .frame(width: 40, height: 40)
-                                    .background(RoundedRectangle(cornerRadius: Web.radius).fill(menuOpen ? Web.gray100 : .clear))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Toggle menu")
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(Web.white)
-                        .overlay(alignment: .bottom) {
-                            Rectangle().fill(Web.gray200).frame(height: 1)
-                        }
-
-                        if menuOpen {
-                            mobileMenu
-                                .transition(.opacity.combined(with: .move(edge: .top)))
-                        }
-                    }
-                    .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
-                    .zIndex(10)
-
+                ZStack(alignment: .bottom) {
                     // Active Page
                     Group {
                         switch currentPage {
@@ -127,7 +83,12 @@ public struct BoostUpAppRoot: View {
                             HomeDashboardScreen(
                                 viewModel: viewModel,
                                 onOpenOrders: { currentPage = .orders },
-                                onOpenTransactions: { currentPage = .transactions }
+                                onOpenTransactions: { currentPage = .transactions },
+                                onOpenServices: { currentPage = .services },
+                                onOpenAdmin: {
+                                    currentPage = .admin
+                                    Task { await viewModel.loadAdminData(daysBack: viewModel.adminDaysFilter) }
+                                }
                             )
                         case .services:
                             OrderHubScreen(
@@ -151,6 +112,53 @@ public struct BoostUpAppRoot: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if currentPage == .admin {
+                            HStack {
+                                Button {
+                                    withAnimation(BoostUpMotion.easeOutStrong) {
+                                        currentPage = .home
+                                    }
+                                } label: {
+                                    BoostUpLogo(height: 30)
+                                }
+                                .buttonStyle(.plain)
+
+                                Spacer()
+
+                                if viewModel.isAdmin {
+                                    Button {
+                                        withAnimation(BoostUpMotion.easeOutStrong) {
+                                            currentPage = .admin
+                                        }
+                                        Task { await viewModel.loadAdminData(daysBack: viewModel.adminDaysFilter) }
+                                    } label: {
+                                        Image(systemName: "shield.lefthalf.filled")
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(currentPage == .admin ? .white : Web.indigo600)
+                                            .frame(width: 36, height: 36)
+                                            .background(Circle().fill(currentPage == .admin ? Web.indigo600 : Web.indigo50))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(Web.white.opacity(0.92))
+                            .overlay(alignment: .bottom) {
+                                Rectangle().fill(Web.gray200).frame(height: 1)
+                            }
+                        }
+                    }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        Color.clear.frame(height: 82)
+                    }
+
+                    // Floating Liquid Glass Bottom Navigation
+                    LiquidGlassBottomNav(currentPage: $currentPage)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
+                        .zIndex(100)
                 }
             }
 
@@ -158,7 +166,7 @@ public struct BoostUpAppRoot: View {
                 ToastOverlay(message: toast) {
                     withAnimation { viewModel.dismissToast() }
                 }
-                .padding(.bottom, 20)
+                .padding(.bottom, viewModel.isSignedIn ? 92 : 20)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: toast) {
                     try? await Task.sleep(nanoseconds: 3_500_000_000)
@@ -270,10 +278,69 @@ public struct BoostUpAppRoot: View {
             }
             .padding(16)
         }
-        .frame(maxHeight: 420)
         .background(Web.white)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Web.gray200).frame(height: 1)
+    }
+}
+
+// MARK: - Liquid Glass Bottom Navigation
+
+private struct LiquidGlassBottomNav: View {
+    @Binding var currentPage: BoostUpPage
+
+    private let dockPages: [BoostUpPage] = [.home, .services, .orders, .transactions, .support]
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(dockPages) { page in
+                let isSelected = currentPage == page
+                Button {
+                    guard currentPage != page else { return }
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        currentPage = page
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: page.icon)
+                            .font(.system(size: 17, weight: isSelected ? .semibold : .regular))
+                        Text(shortLabel(for: page))
+                            .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(isSelected ? Web.indigo600 : Web.gray600)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(isSelected ? Web.indigo600.opacity(0.14) : .clear)
+                    )
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .liquidGlassCapsule()
+    }
+
+    private func shortLabel(for page: BoostUpPage) -> String {
+        switch page {
+        case .transactions: return "Wallet"
+        default: return page.label
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func liquidGlassCapsule() -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule())
+        } else {
+            self
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.65), lineWidth: 1))
+                .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
         }
     }
 }

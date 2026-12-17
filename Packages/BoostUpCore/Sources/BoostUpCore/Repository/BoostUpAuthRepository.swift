@@ -221,6 +221,62 @@ public final class BoostUpAuthRepository: Sendable {
         return list.first ?? UserProfile(id: session.userId)
     }
 
+    public func googleOAuthUrl(redirectTo: String = "boostupgh://auth-callback") async throws -> URL {
+        let session = try await ensureConfig()
+        let encodedRedirect = redirectTo.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? redirectTo
+        guard let url = URL(string: "\(session.supabaseUrl)/auth/v1/authorize?provider=google&redirect_to=\(encodedRedirect)") else {
+            throw ApiError(statusCode: 500, message: "Invalid Google sign-in URL.")
+        }
+        return url
+    }
+
+    public func completeOAuthCallback(url: URL) async throws -> UserProfile {
+        let session = try await ensureConfig()
+        let paramString = url.fragment ?? url.query ?? ""
+        var params: [String: String] = [:]
+        for pair in paramString.split(separator: "&") {
+            let kv = pair.split(separator: "=", maxSplits: 1)
+            if kv.count == 2 {
+                let key = String(kv[0])
+                let val = String(kv[1]).removingPercentEncoding ?? String(kv[1])
+                params[key] = val
+            }
+        }
+
+        if let err = params["error_description"] ?? params["error"] {
+            throw ApiError(statusCode: 400, message: err.replacingOccurrences(of: "+", with: " "))
+        }
+
+        guard let accessToken = params["access_token"], !accessToken.isEmpty else {
+            throw ApiError(statusCode: 400, message: "Google sign-in did not return a session token.")
+        }
+        let refreshToken = params["refresh_token"] ?? ""
+        let expiresIn = Int64(params["expires_in"] ?? "") ?? 3600
+        let exp = Int64(Date().timeIntervalSince1970) + expiresIn
+
+        // Fetch authenticated user ID from Supabase GoTrue
+        let userRes = try await client.get(
+            url: "\(session.supabaseUrl)/auth/v1/user",
+            headers: [
+                "apikey": session.supabaseAnonKey,
+                "Authorization": "Bearer \(accessToken)"
+            ]
+        )
+        guard userRes.isSuccessful,
+              let authUser = client.parseObject(SupabaseAuthUser.self, from: userRes.body),
+              !authUser.id.isEmpty else {
+            throw ApiError(statusCode: 401, message: "Could not verify Google account with server.")
+        }
+
+        await sessionStore.saveAuthTokens(
+            accessToken: accessToken,
+            refreshToken: refreshToken,
+            expiresAtEpochSec: exp,
+            userId: authUser.id
+        )
+        return try await fetchProfile()
+    }
+
     public func logout() async {
         let session = await sessionStore.current()
         if session.hasSupabaseConfig && !session.accessToken.isEmpty {
